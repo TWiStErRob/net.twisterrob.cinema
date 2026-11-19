@@ -2,6 +2,8 @@ package net.twisterrob.cinema.cineworld.sync.syndication
 
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.module.kotlin.readValue
+import org.apache.logging.log4j.Level
+import org.apache.logging.log4j.core.LoggerContext
 import org.hamcrest.MatcherAssert.assertThat
 import org.hamcrest.Matchers.containsString
 import org.intellij.lang.annotations.Language
@@ -37,7 +39,9 @@ class UriEncodingFixingUriDeserializerIntgTest {
 		@Language("xml")
 		val input = """<film><url>https://www.cineworld.co.uk/films/scream-1997-[re-issue]</url></film>"""
 
-		val film: Film = executeSutCall(input)
+		val film: Film = withLogLevel(Level.ERROR) {
+			executeSutCall(input)
+		}
 
 		assertEquals(URI.create("https://www.cineworld.co.uk/films/scream-1997-%5Bre-issue%5D"), film.url)
 	}
@@ -46,8 +50,10 @@ class UriEncodingFixingUriDeserializerIntgTest {
 		@Language("xml")
 		val input = """<film><url>This is not a URL!</url></film>"""
 
-		val ex = assertThrows<Exception> {
-			executeSutCall(input)
+		val ex = withLogLevel(Level.ERROR) {
+			assertThrows<Exception> {
+				executeSutCall(input)
+			}
 		}
 
 		assertThat(ex.message, containsString("Illegal character in path at index 4"))
@@ -57,8 +63,10 @@ class UriEncodingFixingUriDeserializerIntgTest {
 		@Language("xml")
 		val input = """<film><url>https://www.cineworld.co.uk/films/invalid space</url></film>"""
 
-		val ex = assertThrows<Exception> {
-			executeSutCall(input)
+		val ex = withLogLevel(Level.ERROR) {
+			assertThrows<Exception> {
+				executeSutCall(input)
+			}
 		}
 
 		assertThat(ex.message, containsString("Illegal character in path at index 41"))
@@ -68,11 +76,25 @@ class UriEncodingFixingUriDeserializerIntgTest {
 		@Language("xml")
 		val input = """<film><url>https://www.cineworld.co.uk/films/invalid[ ]space</url></film>"""
 
-		val ex = assertThrows<Exception> {
-			executeSutCall(input)
+		val ex = withLogLevel(Level.ERROR) {
+			assertThrows<Exception> {
+				executeSutCall(input)
+			}
 		}
 
 		// 44 is actually at 42 in input, but since `[` is replaced with `%5B`, the text before space gets 2 character longer.
 		assertThat(ex.message, containsString("Illegal character in path at index 44"))
+	}
+
+	private fun <T> withLogLevel(level: Level, action: () -> T): T {
+		val logger = LoggerContext.getContext(false)
+			.getLogger(UriEncodingFixingUriDeserializer::class.java.name)
+		val originalLevel = logger.level
+		try {
+			logger.level = level
+			return action()
+		} finally {
+			logger.level = originalLevel
+		}
 	}
 }

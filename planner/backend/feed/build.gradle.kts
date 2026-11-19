@@ -43,6 +43,7 @@ dependencies {
 	testImplementation(libs.ktor.client.logging)
 	testRuntimeOnly(libs.ktor.client.engine.okhttp)
 
+	integrationTestImplementation(libs.log4j.core)
 	testFixturesImplementation(libs.test.junit.jupiter)
 
 	Deps.slf4jToLog4jForTest(project)
