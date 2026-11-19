@@ -32,6 +32,7 @@ fun Project.configureSLF4JBindings() {
 			withModule<SLF4JBindingCapability>("org.apache.logging.log4j:log4j-slf4j18-impl") // SLF4J 1.8 to Log4J 2.x
 			withModule<SLF4JBindingCapability>("org.apache.logging.log4j:log4j-slf4j2-impl") // SLF4J 2.x to Log4J 2.x
 			withModule<SLF4JBindingCapability>("ch.qos.logback:logback-classic") // Logback 1.x (SLF4J reference implementation)
+			withModule<SLF4JBindingCapability>("org.neo4j:neo4j-slf4j-provider") // Neo4j SLF4J bridge
 		}
 	}
 	@Suppress("NestedScopeFunctions") // It's a DSL, it's supposed to be nested.
