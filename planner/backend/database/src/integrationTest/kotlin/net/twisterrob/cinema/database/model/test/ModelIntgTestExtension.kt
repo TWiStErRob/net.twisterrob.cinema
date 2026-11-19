@@ -57,6 +57,49 @@ class ModelIntgTestExtension : BeforeAllCallback, BeforeEachCallback, AfterEachC
 	override fun beforeEach(extensionContext: ExtensionContext) {
 		val testServer = Neo4jBuilders.newInProcessBuilder()
 			.withDisabledServer() // Tests use Bolt; the HTTP server is unnecessary.
+			.withFixture(
+				// language=cypher
+				"""
+					UNWIND [
+						'Cinema',
+						'Film',
+						'Performance',
+						'User',
+						'View'
+					] AS name
+					CALL db.createLabel(name) // Prevent 01N50 warnings.
+					RETURN NULL;
+				""".trimIndent()
+			)
+			.withFixture(
+				// language=cypher
+				"""
+					UNWIND [
+						'IN',      // Performance -> Cinema
+						'SCREENS', // Performance -> Film
+						'GOESTO',  // User -> Cinema
+						'WATCHED', // View -> Film
+						'AT',      // View -> Cinema
+						'ATTENDED' // User -> View
+					] AS name
+					CALL db.createRelationshipType(name) // Prevent 01N51 warnings.
+					RETURN NULL;
+				""".trimIndent()
+			)
+			.withFixture(
+				// language=cypher
+				"""
+					UNWIND [
+						'cineworldID',
+						'_deleted',
+						'time',
+						'id',
+						'edi'
+					] AS name
+					CALL db.createProperty(name) // Prevent 01N52 warnings.
+					RETURN NULL;
+				""".trimIndent()
+			)
 			.build()
 
 		extensionContext.store.put(testServer)
