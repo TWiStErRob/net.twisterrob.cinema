@@ -55,7 +55,10 @@ class ModelIntgTestExtension : BeforeAllCallback, BeforeEachCallback, AfterEachC
 	}
 
 	override fun beforeEach(extensionContext: ExtensionContext) {
-		val testServer = Neo4jBuilders.newInProcessBuilder().build()
+		val testServer = Neo4jBuilders.newInProcessBuilder()
+			.withDisabledServer() // Tests use Bolt; the HTTP server is unnecessary.
+			.build()
+
 		extensionContext.store.put(testServer)
 		@Suppress("detekt.MissingUseCall") // Closed in afterEach.
 		extensionContext.store.put(testServer.createDriver())
