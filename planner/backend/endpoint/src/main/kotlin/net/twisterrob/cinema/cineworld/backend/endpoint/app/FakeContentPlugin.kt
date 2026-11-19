@@ -42,7 +42,7 @@ private suspend fun PipelineCall.tryRespondFakeFrom(root: File) {
 
 @Suppress("detekt.SuspendFunWithCoroutineScopeReceiver") // REPORT ktor, how?
 private suspend fun PipelineCall.respondFake(path: File) {
-	application.log.warn("Fake response to ${request.uri} with ${path.canonicalPath}")
+	application.log.info("Fake response to ${request.uri} with ${path.canonicalPath}")
 	response.header(HttpHeaders.XForwardedServer, "fakes")
 	respondFile(path)
 }
