@@ -100,7 +100,6 @@ class Performances(
 	) {
 
 		fun waitToLoad(browser: Browser) {
-			// Angular can be stable while Bootstrap's CSS transition is still running.
 			browser.driver.waitFor { header.text == "Planner Options" }
 		}
 
