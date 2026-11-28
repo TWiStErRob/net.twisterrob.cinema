@@ -138,16 +138,8 @@ jobs:
           if-no-files-found: error
           path: planner/test-integration/build/reports/tests/integrationExternalTest/
 
-      - name: "Upload 'Integration Test Failure Screenshots' artifact."
-        # Gradle ignores test failures, so screenshots may exist even when the job succeeds.
-        if: ${{ success() || failure() }}
-        uses: actions/upload-artifact@v7
-        with:
-          name: 'Integration Test Failure Screenshots'
-          if-no-files-found: ignore
-          path: planner/test-integration/build/reports/tests/integrationExternalTest-screenshots/
-
       - name: "Publish '🔔 Integration Test Results' check run."
+        id: test-results
         if: ${{ success() || failure() }}
         uses: EnricoMi/publish-unit-test-result-action@v2
         with:
@@ -157,6 +149,15 @@ jobs:
           test_changes_limit: 0
           action_fail_on_inconclusive: true
           files: ${{ github.workspace }}/planner/test-integration/build/test-results/integrationExternalTest/TEST-*.xml
+
+      - name: "Upload 'Integration Test Failure Screenshots' artifact."
+        # Gradle ignores test failures, so also check the published test conclusion.
+        if: ${{ failure() || fromJSON(steps.test-results.outputs.json || '{}').conclusion == 'failure' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: 'Integration Test Failure Screenshots'
+          if-no-files-found: error
+          path: planner/test-integration/build/reports/tests/integrationExternalTest-screenshots/
 
       - name: "Upload 'Integration Test Logs' artifact."
         if: ${{ success() || failure() }}
