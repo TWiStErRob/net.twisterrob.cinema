@@ -3,7 +3,6 @@ package net.twisterrob.cinema.frontend.test
 import net.twisterrob.cinema.frontend.test.framework.BaseInteractivePlannerUiTest
 import net.twisterrob.cinema.frontend.test.framework.Browser
 import net.twisterrob.cinema.frontend.test.framework.assertThat
-import net.twisterrob.cinema.frontend.test.framework.waitFor
 import org.junit.jupiter.api.Test
 
 class DialogsUiTest : BaseInteractivePlannerUiTest() {
@@ -60,8 +59,7 @@ class DialogsUiTest : BaseInteractivePlannerUiTest() {
 		assertThat(app.performances.buttons.options).isEnabled()
 
 		app.performances.buttons.options.click()
-		// Angular can be stable while Bootstrap's CSS transition is still running.
-		browser.driver.waitFor { app.performances.optionsDialog.header.text == "Planner Options" }
+		app.performances.optionsDialog.waitToLoad(browser)
 
 		assertThat(app.performances.optionsDialog.element).isDisplayed()
 		assertThat(app.performances.optionsDialog.header).hasText("Planner Options")
