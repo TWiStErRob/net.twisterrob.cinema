@@ -139,11 +139,12 @@ jobs:
           path: planner/test-integration/build/reports/tests/integrationExternalTest/
 
       - name: "Upload 'Integration Test Failure Screenshots' artifact."
-        if: ${{ failure() }}
+        # Gradle ignores test failures, so screenshots may exist even when the job succeeds.
+        if: ${{ success() || failure() }}
         uses: actions/upload-artifact@v7
         with:
           name: 'Integration Test Failure Screenshots'
-          if-no-files-found: error
+          if-no-files-found: ignore
           path: planner/test-integration/build/reports/tests/integrationExternalTest-screenshots/
 
       - name: "Publish '🔔 Integration Test Results' check run."
