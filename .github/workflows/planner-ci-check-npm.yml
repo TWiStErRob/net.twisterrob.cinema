@@ -151,8 +151,8 @@ jobs:
           files: ${{ github.workspace }}/planner/test-integration/build/test-results/integrationExternalTest/TEST-*.xml
 
       - name: "Upload 'Integration Test Failure Screenshots' artifact."
-        # Gradle ignores test failures, so also check the published test conclusion.
-        if: ${{ failure() || fromJSON(steps.test-results.outputs.json || '{}').conclusion == 'failure' }}
+        # Gradle ignores test failures, so check the published test conclusion instead.
+        if: ${{ (success() || failure()) && fromJSON(steps.test-results.outputs.json || '{}').conclusion == 'failure' }}
         uses: actions/upload-artifact@v7
         with:
           name: 'Integration Test Failure Screenshots'
