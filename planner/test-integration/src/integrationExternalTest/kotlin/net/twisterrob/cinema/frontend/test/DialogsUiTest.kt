@@ -1,6 +1,7 @@
 package net.twisterrob.cinema.frontend.test
 
 import net.twisterrob.cinema.frontend.test.framework.BaseInteractivePlannerUiTest
+import net.twisterrob.cinema.frontend.test.framework.Browser
 import net.twisterrob.cinema.frontend.test.framework.assertThat
 import org.junit.jupiter.api.Test
 
@@ -51,13 +52,14 @@ class DialogsUiTest : BaseInteractivePlannerUiTest() {
 		assertThat(app.films.removeViewDialog.buttons.cancel).isDisplayed()
 	}
 
-	@Test fun `can open plan options`() {
+	@Test fun `can open plan options`(browser: Browser) {
 		assertThat(app.films.buttons.all).isEnabled()
 		app.films.buttons.all.click()
 		app.waitToLoad()
 		assertThat(app.performances.buttons.options).isEnabled()
 
 		app.performances.buttons.options.click()
+		app.performances.optionsDialog.waitToLoad(browser)
 
 		assertThat(app.performances.optionsDialog.element).isDisplayed()
 		assertThat(app.performances.optionsDialog.header).hasText("Planner Options")

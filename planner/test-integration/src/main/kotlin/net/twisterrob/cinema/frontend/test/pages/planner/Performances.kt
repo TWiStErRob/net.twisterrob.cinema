@@ -3,6 +3,7 @@ package net.twisterrob.cinema.frontend.test.pages.planner
 import com.paulhammant.ngwebdriver.ByAngular
 import net.twisterrob.cinema.frontend.test.framework.Browser
 import net.twisterrob.cinema.frontend.test.framework.safeIndexOf
+import net.twisterrob.cinema.frontend.test.framework.waitFor
 import org.openqa.selenium.By
 import org.openqa.selenium.WebElement
 
@@ -97,6 +98,10 @@ class Performances(
 	class OptionsDialog(
 		val element: WebElement,
 	) {
+
+		fun waitToLoad(browser: Browser) {
+			browser.driver.waitFor { header.text == "Planner Options" }
+		}
 
 		val header: WebElement
 			get() = element.findElement(By.tagName("h3"))
