@@ -23,7 +23,15 @@ class FilmSyncIntgTest {
 	private lateinit var sut: FilmSync
 
 	@BeforeEach fun setUp() {
-		neo4j = Neo4jBuilders.newInProcessBuilder().build()
+		neo4j = Neo4jBuilders.newInProcessBuilder()
+			.withDisabledServer() // Tests use Bolt; the HTTP server is unnecessary.
+			.withFixture(
+				// language=cypher
+				"""
+					CALL db.createLabel("Film")
+				""".trimIndent()
+			)
+			.build()
 
 		val dagger = DaggerFilmSyncIntgTestComponent
 			.builder()

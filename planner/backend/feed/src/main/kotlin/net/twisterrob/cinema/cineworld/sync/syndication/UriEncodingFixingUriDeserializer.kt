@@ -42,7 +42,6 @@ class UriEncodingFixingUriDeserializer : JsonDeserializer<URI>() {
 
 	override fun deserialize(p: JsonParser, ctxt: DeserializationContext): URI {
 		val de: JsonDeserializer<URI> = ctxt.findJdkDeserializer()
-		@Suppress("LiftReturnOrAssignment")
 		try {
 			return de.deserialize(p, ctxt)
 		} catch (ex: InvalidFormatException) {

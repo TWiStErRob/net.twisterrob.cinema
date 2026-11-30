@@ -41,6 +41,15 @@ testing {
 						// https://github.com/mockito/mockito/issues/3037#issuecomment-1588199599
 						jvmArgs("-XX:+EnableDynamicAgentLoading")
 					}
+					if (javaVersion.isCompatibleWith(JavaVersion.VERSION_24)) {
+						// JNA and Jansi load native libraries from the test classpath (JEP 472).
+						// > WARNING: A restricted method in java.lang.System has been called
+						// > WARNING: java.lang.System::load has been called by com.sun.jna.Native in an unnamed module (.../net.java.dev.jna/jna/5.19.1/.../jna-5.19.1.jar)
+						// > WARNING: java.lang.System::load has been called by org.fusesource.jansi.internal.JansiLoader in an unnamed module (.../org.fusesource.jansi/jansi/2.4.3/.../jansi-2.4.3.jar)
+						// > WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+						// > WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+						jvmArgs("--enable-native-access=ALL-UNNAMED")
+					}
 					// Ensure pattern_level_colors get applied from log4j2.xml.
 					// See https://logging.apache.org/log4j/2.x/manual/pattern-layout.html#jansi
 					systemProperty("log4j2.skipJansi", "false")
@@ -95,15 +104,6 @@ testing {
 					forkEvery = 1
 					shouldRunAfter(unitTest, functionalTest)
 				}
-			}
-			configurations.named(sources.runtimeClasspathConfigurationName).configure {
-				// Prevent Neo4J stealing log output:
-				// > SLF4J(W): Class path contains multiple SLF4J providers.
-				// > SLF4J(W): Found provider [org.neo4j.server.logging.slf4j.SLF4JLogBridge@6f576b33]
-				// > SLF4J(W): Found provider [org.apache.logging.slf4j.SLF4JServiceProvider@541f03d7]
-				// > SLF4J(W): See https://www.slf4j.org/codes.html#multiple_bindings for an explanation.
-				// > SLF4J(I): Actual provider is of type [org.neo4j.server.logging.slf4j.SLF4JLogBridge@6f576b33]
-				exclude("org.neo4j", "neo4j-slf4j-provider")
 			}
 		}
 
