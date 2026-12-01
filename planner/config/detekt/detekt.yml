@@ -2,12 +2,6 @@ config:
   # If a property in the configuration is deprecated, that'll fail Detekt execution.
   warningsAsErrors: true
 
-processors:
-  # Blanket disable processors as they are not used.
-  # Stats would show up in HTML report, but since that's not mergeable it has little value per module.
-  active: false
-
-
 console-reports:
   exclude:
     # Disabled because I don't want to see what kind of reports are generate every time I run detekt.
@@ -151,6 +145,13 @@ potential-bugs:
     excludes: [ '**/unitTest/**', '**/functionalTest/**', '**/integrationTest/**', '**/integrationExternalTest/**' ]
 
 
+standard-library:
+
+  MultilineRawStringIndentation:
+    # Account for tabs.
+    indentSize: 1
+
+
 style:
 
   ForbiddenComment:
@@ -168,10 +169,6 @@ style:
   MaxLineLength:
     # It's unavoidable to have some long lines when stacktraces or links are added as comments.
     excludeCommentStatements: true
-
-  MultilineRawStringIndentation:
-    # Account for tabs.
-    indentSize: 1
 
   UnnecessaryInnerClass:
     ignoreAnnotated:
